@@ -314,11 +314,26 @@ class Hooks implements
 			 /* this is legacy output: */
 			false
 		);
-		$updates[] = new LintUpdate(
-			$this->statsFactory,
-			$this->wikiPageFactory,
-			$this->parserOutputAccess,
-			$renderedRevision,
-		);
+		// WGL - On page edits with the legacy parser, run the linter parse and update in a job rather than DU
+		if ( $renderedRevision->getOptions()->getRenderReason() === 'page-edit' ) {
+			$updates[] = new \MediaWiki\Deferred\JobQueueEnqueueUpdate( \MediaWiki\WikiMap\WikiMap::getCurrentWikiDbDomain(), [
+				new UpdateLintJob(
+					$title,
+					[
+						'revision' => $renderedRevision->getRevision()->getId(),
+					],
+					$this->statsFactory,
+					$this->wikiPageFactory,
+					$this->parserOutputAccess
+				),
+			] );
+		} else {
+			$updates[] = new LintUpdate(
+				$this->statsFactory,
+				$this->wikiPageFactory,
+				$this->parserOutputAccess,
+				$renderedRevision->getRevision()
+			);
+		}
 	}
 }

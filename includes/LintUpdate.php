@@ -26,7 +26,6 @@ use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\Page\ParserOutputAccess;
 use MediaWiki\Page\WikiPageFactory;
 use MediaWiki\Parser\ParserOutput;
-use MediaWiki\Revision\RenderedRevision;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Revision\SlotRecord;
 use Wikimedia\Stats\StatsFactory;
@@ -36,23 +35,27 @@ class LintUpdate extends DataUpdate {
 	private StatsFactory $statsFactory;
 	private WikiPageFactory $wikiPageFactory;
 	private ParserOutputAccess $parserOutputAccess;
-	private RenderedRevision $renderedRevision;
+	// WGL - Enable running this update in a job
+	private RevisionRecord $revisionRecord;
 
 	public function __construct(
 		StatsFactory $statsFactory,
 		WikiPageFactory $wikiPageFactory,
 		ParserOutputAccess $parserOutputAccess,
-		RenderedRevision $renderedRevision
+		// WGL - Enable running this update in a job
+		RevisionRecord $revisionRecord
 	) {
 		parent::__construct();
 		$this->statsFactory = $statsFactory;
 		$this->wikiPageFactory = $wikiPageFactory;
 		$this->parserOutputAccess = $parserOutputAccess;
-		$this->renderedRevision = $renderedRevision;
+		// WGL - Enable running this update in a job
+		$this->revisionRecord = $revisionRecord;
 	}
 
 	public function doUpdate() {
-		$rev = $this->renderedRevision->getRevision();
+		// WGL - Enable running this update in a job
+		$rev = $this->revisionRecord;
 		$mainSlot = $rev->getSlot( SlotRecord::MAIN, RevisionRecord::RAW );
 
 		$page = $this->wikiPageFactory->newFromTitle( $rev->getPage() );

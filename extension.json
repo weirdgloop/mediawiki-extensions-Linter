@@ -105,6 +105,14 @@
 				"Linter.Database",
 				"Linter.CategoryManager"
 			]
+		},
+		"UpdateLintJob": {
+			"class": "MediaWiki\\Linter\\UpdateLintJob",
+			"services": [
+				"StatsFactory",
+				"WikiPageFactory",
+				"ParserOutputAccess"
+			]
 		}
 	},
 	"ResourceModules": {
